@@ -52,12 +52,16 @@
     }
     .acupoint-node:hover .pill-bg {
       filter: brightness(0.95);
+    }
+    .acupoint-node:hover .pill-border {
       stroke-width: 1.8;
     }
     .acupoint-node.selected .pill-bg {
+      fill: #fef08a !important;
+    }
+    .acupoint-node.selected .pill-border {
       stroke: #0f172a !important;
       stroke-width: 2 !important;
-      fill: #fef08a !important;
     }
     .acupoint-node.selected text {
       fill: #0f172a !important;
@@ -8034,33 +8038,57 @@
         { val: "am", label: "Âm" },
         { val: "duong", label: "Dương" }
       ];
+      const bo3Opts = [
+        { val: "thu_tuc_am", label: "Thủ + Túc Âm" },
+        { val: "thu_tuc_duong", label: "Thủ + Túc Dương" },
+        { val: "tuc_thu_am", label: "Túc + Thủ Âm" },
+        { val: "tuc_thu_duong", label: "Túc + Thủ Dương" }
+      ];
       container.innerHTML = BO_LIST.map(b => {
         const isActive = state.mode === b.key;
-        const extraOpts = [
-          { val: "none", label: "Không chọn" },
-          { val: "lac", label: "Lạc" },
-          { val: "khich", label: "Khích" }
-        ];
+        const isBoNangCaoActive = ["thu_tuc_am", "thu_tuc_duong", "tuc_thu_am", "tuc_thu_duong"].includes(state.limbFilter);
+        const extraOpts = isBoNangCaoActive
+          ? [
+              { val: "lac", label: "Lạc" },
+              { val: "khich", label: "Khích" }
+            ]
+          : [
+              { val: "none", label: "Không" },
+              { val: "lac", label: "Lạc" },
+              { val: "khich", label: "Khích" }
+            ];
         const limbPickerHtml = isActive ? `
             <div class="mt-1.5 pt-1.5 border-t border-black/10 space-y-1">
-              <div class="flex flex-wrap items-center gap-1">
+              <div class="text-xs font-semibold text-slate-600">Bộ Cơ Bản:</div>
+              <div class="grid grid-cols-4 gap-1">
                 ${limbOpts.map(opt => {
                   const act = state.limbFilter === opt.val;
-                  return `<button type="button" data-limb="${opt.val}" class="limb-btn px-2.5 py-1 rounded-md text-xs font-bold transition-colors ${act ? 'bg-slate-900 text-white shadow-sm' : 'bg-white/80 text-slate-700 hover:bg-white border border-black/10'}">${opt.label}</button>`;
+                  return `<button type="button" data-limb="${opt.val}" class="limb-btn px-1.5 py-1 rounded-md text-xs font-bold text-center transition-colors ${act ? 'bg-slate-900 text-white shadow-sm' : 'bg-white/80 text-slate-700 hover:bg-white border border-black/10'}">${opt.label}</button>`;
                 }).join("")}
               </div>
-              <div class="flex flex-wrap items-center gap-1">
-                <span class="text-[10px] font-semibold text-slate-500 mr-0.5">Bổ sung:</span>
-                ${extraOpts.map(opt => {
-                  const act = state.extraMode === opt.val;
-                  let cls = "bg-white/80 text-slate-700 hover:bg-white border border-black/10";
-                  if (act) {
-                    if (opt.val === "khich") cls = "bg-slate-900 text-white shadow-sm";
-                    else if (opt.val === "lac") cls = "bg-slate-500 text-white shadow-sm";
-                    else cls = "bg-white text-slate-900 border border-slate-400 shadow-sm";
-                  }
-                  return `<button type="button" data-extra="${opt.val}" class="extra-btn px-2.5 py-1 rounded-md text-xs font-bold transition-colors ${cls}">${opt.label}</button>`;
-                }).join("")}
+              <div class="pt-1.5 mt-1.5 border-t border-black/10 space-y-1">
+                <div class="text-xs font-semibold text-slate-600">Bộ Nâng Cao:</div>
+                <div class="grid grid-cols-2 gap-1">
+                  ${bo3Opts.map(opt => {
+                    const act = state.limbFilter === opt.val;
+                    return `<button type="button" data-limb="${opt.val}" class="limb-btn px-2 py-1 rounded-md text-[11px] font-bold text-center transition-colors ${act ? 'bg-slate-900 text-white shadow-sm' : 'bg-white/80 text-slate-700 hover:bg-white border border-black/10'}">${opt.label}</button>`;
+                  }).join("")}
+                </div>
+              </div>
+              <div class="pt-1.5 mt-1.5 border-t border-black/10 flex items-center gap-1.5">
+                <span class="text-xs font-semibold text-slate-600 shrink-0">Huyệt nối:</span>
+                <div class="grid ${isBoNangCaoActive ? 'grid-cols-2' : 'grid-cols-3'} gap-1 flex-1">
+                  ${extraOpts.map(opt => {
+                    const act = state.extraMode === opt.val;
+                    let cls = "bg-white/80 text-slate-700 hover:bg-white border border-black/10";
+                    if (act) {
+                      if (opt.val === "khich") cls = "bg-slate-900 text-white shadow-sm";
+                      else if (opt.val === "lac") cls = "bg-slate-500 text-white shadow-sm";
+                      else cls = "bg-white text-slate-900 border border-slate-400 shadow-sm";
+                    }
+                    return `<button type="button" data-extra="${opt.val}" class="extra-btn px-1.5 py-1 rounded-md text-xs font-bold text-center transition-colors ${cls}">${opt.label}</button>`;
+                  }).join("")}
+                </div>
               </div>
             </div>` : "";
         return `
@@ -8087,6 +8115,10 @@
           const val = btn.getAttribute("data-limb");
           if (state.limbFilter === val) return;
           state.limbFilter = val;
+          const isBoNangCao = ["thu_tuc_am", "thu_tuc_duong", "tuc_thu_am", "tuc_thu_duong"].includes(val);
+          if (isBoNangCao && state.extraMode === "none") {
+            state.extraMode = "khich";
+          }
           if (state.selectedPoint) {
             const obj = LUC_KHI_DATA.acupoints.find(x => x.name === state.selectedPoint);
             const visibleQuads = getVisibleQuadrants();
@@ -8095,16 +8127,7 @@
               document.getElementById("pointDetailBar").classList.add("hidden");
             }
           }
-          let lastIsMobile = window.innerWidth < 768;
-    window.addEventListener("resize", () => {
-      const nowMobile = window.innerWidth < 768;
-      if (nowMobile !== lastIsMobile) {
-        lastIsMobile = nowMobile;
-        renderQuadrants();
-      }
-    });
-
-    renderAll();
+          renderAll();
         });
       });
 
@@ -8193,6 +8216,10 @@
       if (state.limbFilter === "thu") return ["thu_duong", "thu_am"];
       if (state.limbFilter === "tuc") return ["tuc_duong", "tuc_am"];
       if (state.limbFilter === "duong") return ["thu_duong", "tuc_duong"];
+      if (state.limbFilter === "thu_tuc_am") return ["thu_duong", "thu_am", "tuc_am"];
+      if (state.limbFilter === "thu_tuc_duong") return ["thu_duong", "thu_am", "tuc_duong"];
+      if (state.limbFilter === "tuc_thu_am") return ["tuc_duong", "tuc_am", "thu_am"];
+      if (state.limbFilter === "tuc_thu_duong") return ["tuc_duong", "tuc_am", "thu_duong"];
       if (state.limbFilter === "am") {
         const quads = ["thu_am", "tuc_am"];
         const byQuad = getCoupledHopsForAmMode();
@@ -8208,9 +8235,10 @@
       if (state.mode === "all") return true;
       if (!BO_MAP[state.mode]) return false;
       if (p.type === "Hợp" && (p.quadrant === "thu_duong" || p.quadrant === "tuc_duong")) {
-        if (state.limbFilter === "duong") return false;
+        const pairedAmQuad = p.quadrant === "thu_duong" ? "thu_am" : "tuc_am";
+        if (!getVisibleQuadrants().includes(pairedAmQuad)) return false;
         return LUC_KHI_DATA.acupoints.some(tp =>
-          (tp.quadrant === "thu_am" || tp.quadrant === "tuc_am") &&
+          tp.quadrant === pairedAmQuad &&
           tp.type === "Tĩnh" &&
           tp.boxedIn.includes(state.mode) &&
           TINH_AM_TO_HOP_DUONG[tp.meridian] &&
@@ -8260,7 +8288,7 @@
       const h = anat.h;
       const TIGHT_Y = {
         thu_duong: { y0: 46, vh: 200 },
-        thu_am:    { y0: 54, vh: 192 },
+        thu_am:    { y0: 46, vh: 200 },
         tuc_duong: { y0: 0,  vh: 250 },
         tuc_am:    { y0: 0,  vh: 250 }
       }[qname] || { y0: 0, vh: h };
@@ -8324,12 +8352,11 @@
       const colGroups = {};
       visiblePts.forEach(p => {
         const isBoxed = BO_MAP[state.mode] ? p.boxedIn.includes(state.mode) : false;
-        const tag = p.isLac ? (p.kkbm ? "Lạc*" : "Lạc") : p.isKhich ? "Khích" : (isBoxed || state.mode === "all" || isCoupledDuongQuad || p.type === "Hợp") ? p.type : "";
-        const labelText = tag ? `${p.name} (${tag})` : p.name;
-        const pillW = Math.max(54, labelText.length * 4.45 + 10);
-        const pillH = 14.5;
+        const tag = p.isLac ? (p.kkbm ? "Lạc*" : "Lạc") : p.isKhich ? "Khích" : (p.type || "");
+        const pillW = Math.max(46, Math.max(p.name.length * 4.55, tag.length * 3.8) + 10);
+        const pillH = 19.0;
         if (!colGroups[p.meridian]) colGroups[p.meridian] = [];
-        colGroups[p.meridian].push({ p, isBoxed, labelText, pillW, pillH, targetY: p.ly - pillH / 2, y: p.ly - pillH / 2 });
+        colGroups[p.meridian].push({ p, isBoxed, tag, pillW, pillH, targetY: p.ly - pillH / 2, y: p.ly - pillH / 2 });
       });
 
       // Strict non-overlapping safe X zones per meridian [minX, maxX]
@@ -8368,7 +8395,7 @@
         } else {
           px = Math.max(zone[0], Math.min(zone[1] - colW, colCenter - colW / 2));
         }
-        resolveColumnY(items, 15.2, TIGHT_Y.y0 + 16, TIGHT_Y.y0 + TIGHT_Y.vh - 16);
+        resolveColumnY(items, 19.8, TIGHT_Y.y0 + 15, TIGHT_Y.y0 + TIGHT_Y.vh - 20);
         if (items.length) {
           const hy = Math.max(TIGHT_Y.y0 + 10, items[0].y - 5.5);
           meridianHeaders.push({ merName, color: items[0].p.color, x: px, w: colW, y: hy });
@@ -8387,46 +8414,63 @@
         </g>
       `).join("");
 
-      const pointsSvg = laidOut.map(({ p, isBoxed, labelText, pillW, pillH, px, y: py }) => {
+      const pointsSvg = laidOut.map(({ p, isBoxed, tag, pillW, pillH, px, y: py }) => {
         const isSelected = state.selectedPoint === p.name || (selectedCoupled && selectedCoupled.quad === qname && p.name === selectedCoupled.hop);
 
         const lxEdge = p.dx < px ? px : (p.dx > px + pillW ? px + pillW : px + pillW / 2);
         const lyEdge = py + pillH / 2;
 
-        // Colors: Lạc = màu xám, Khích = màu đen, Bộ Cơ Bản (Bộ) = màu kinh mạch
         let fill = "#ffffff";
+        let headerFill = "#f1f5f9";
         let stroke = p.color;
-        let strokeW = isBoxed ? "1.35" : "0.75";
-        let dash = "";
+        let strokeW = isBoxed ? "1.3" : "0.8";
         let textColor = "#0f172a";
+        let tagColor = p.color;
+        let dividerColor = "#cbd5e1";
         let lineColor = p.color;
         let dotFill = p.color;
 
         if (p.isLac) {
-          fill = "#e2e8f0";       // màu xám
+          fill = "#e2e8f0";
+          headerFill = "#cbd5e1";
           stroke = "#64748b";
-          textColor = "#334155";
+          textColor = "#1e293b";
+          tagColor = "#334155";
+          dividerColor = "#94a3b8";
           lineColor = "#64748b";
           dotFill = "#64748b";
           strokeW = "1.0";
         } else if (p.isKhich) {
-          fill = "#0f172a";       // màu đen
+          fill = "#0f172a";
+          headerFill = "#1e293b";
           stroke = "#0f172a";
           textColor = "#ffffff";
+          tagColor = "#e2e8f0";
+          dividerColor = "#475569";
           lineColor = "#0f172a";
           dotFill = "#0f172a";
           strokeW = "1.0";
-        } else if (isBoxed) {
-          fill = "#ffffff";
         }
+
+        if (isSelected) {
+          headerFill = "#fde047";
+          tagColor = "#0f172a";
+          dividerColor = "#ca8a04";
+        }
+
+        const hdrH = 7.6;
 
         return `
           <g class="acupoint-node ${isSelected ? 'selected' : ''}" data-point="${p.name}">
             <line x1="${lxEdge}" y1="${lyEdge}" x2="${p.dx}" y2="${p.dy}" stroke="${lineColor}" stroke-width="${isSelected ? '1.3' : '0.65'}" opacity="${isSelected ? '1' : '0.75'}" />
             ${isSelected ? `<circle cx="${p.dx}" cy="${p.dy}" r="6.8" fill="${dotFill}" opacity="0.22" />` : ''}
             <circle cx="${p.dx}" cy="${p.dy}" r="${isSelected ? 4.4 : (isBoxed ? 2.5 : 2.1)}" fill="${dotFill}" stroke="${isSelected ? '#0f172a' : '#ffffff'}" stroke-width="${isSelected ? '1.1' : '0.6'}" />
-            <rect class="pill-bg" x="${px}" y="${py}" width="${pillW}" height="${pillH}" rx="2.5" fill="${fill}" stroke="${stroke}" stroke-width="${strokeW}" ${dash ? `stroke-dasharray="${dash}"` : ''} />
-            <text x="${px + pillW / 2}" y="${py + 10.0}" text-anchor="middle" font-size="7.8" font-weight="${(isBoxed || p.isLac || p.isKhich) ? '700' : '600'}" fill="${textColor}">${labelText}</text>
+            <rect class="pill-bg" x="${px}" y="${py}" width="${pillW}" height="${pillH}" rx="2.6" fill="${fill}" stroke="none" />
+            <path d="M ${px + 0.3} ${py + hdrH} L ${px + 0.3} ${py + 2.6} Q ${px + 0.3} ${py + 0.3} ${px + 2.6} ${py + 0.3} L ${px + pillW - 2.6} ${py + 0.3} Q ${px + pillW - 0.3} ${py + 0.3} ${px + pillW - 0.3} ${py + 2.6} L ${px + pillW - 0.3} ${py + hdrH} Z" fill="${headerFill}" />
+            <line x1="${px + 0.3}" y1="${py + hdrH}" x2="${px + pillW - 0.3}" y2="${py + hdrH}" stroke="${dividerColor}" stroke-width="0.55" />
+            <rect class="pill-border" x="${px}" y="${py}" width="${pillW}" height="${pillH}" rx="2.6" fill="none" stroke="${stroke}" stroke-width="${strokeW}" />
+            <text x="${px + pillW / 2}" y="${py + 5.7}" text-anchor="middle" font-size="5.6" font-weight="700" fill="${tagColor}">${tag}</text>
+            <text x="${px + pillW / 2}" y="${py + 15.6}" text-anchor="middle" font-size="7.6" font-weight="${(isBoxed || p.isLac || p.isKhich) ? '700' : '600'}" fill="${textColor}">${p.name}</text>
           </g>
         `;
       }).join("");
@@ -8640,6 +8684,9 @@
 
     // --- Master Render ---
     function renderAll() {
+      if (["thu_tuc_am", "thu_tuc_duong", "tuc_thu_am", "tuc_thu_duong"].includes(state.limbFilter) && state.extraMode === "none") {
+        state.extraMode = "khich";
+      }
       renderSidebar();
 
       const limbView = document.getElementById("limbGridView");
@@ -8686,7 +8733,8 @@
               totalShown += qPts.filter(isPointVisible).length;
             }
           });
-          let baseMsg = `Đang hiển thị ${totalShown} huyệt (Bộ Cơ Bản`;
+          const isBoNangCao = ["thu_tuc_am", "thu_tuc_duong", "tuc_thu_am", "tuc_thu_duong"].includes(state.limbFilter);
+          let baseMsg = `Đang hiển thị ${totalShown} huyệt (${isBoNangCao ? "Bộ Nâng Cao" : "Bộ Cơ Bản"}`;
           if (state.extraMode === "lac") {
             baseMsg += " + Lạc";
           } else if (state.extraMode === "khich") {
@@ -9000,6 +9048,15 @@
     });
 
     // Init
+    let lastIsMobile = window.innerWidth < 768;
+    window.addEventListener("resize", () => {
+      const nowMobile = window.innerWidth < 768;
+      if (nowMobile !== lastIsMobile) {
+        lastIsMobile = nowMobile;
+        renderQuadrants();
+      }
+    });
+
     renderAll();
   </script>
 </body>
