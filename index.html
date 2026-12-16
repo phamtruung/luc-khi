@@ -8156,12 +8156,12 @@
 
     // --- Render 4 Quadrants (2x2) ---
     const TINH_AM_TO_HOP_DUONG = {
-      "Phế": { meridian: "Đại Trường", quad: "thu_duong", hop: "Khúc Trì" },
-      "Tâm Bào": { meridian: "Tam Tiêu", quad: "thu_duong", hop: "Thiên Tỉnh" },
-      "Tâm": { meridian: "Tiểu Trường", quad: "thu_duong", hop: "Tiểu Hải" },
-      "Tỳ": { meridian: "Vị", quad: "tuc_duong", hop: "Túc Tam Lý" },
-      "Can": { meridian: "Đởm", quad: "tuc_duong", hop: "Dương Lăng Tuyền" },
-      "Thận": { meridian: "Bàng Quang", quad: "tuc_duong", hop: "Ủy Trung" }
+      "Tâm Bào": { meridian: "Tiểu Trường", quad: "thu_duong", hop: "Tiểu Hải" },
+      "Tâm":     { meridian: "Đại Trường",  quad: "thu_duong", hop: "Khúc Trì" },
+      "Phế":     { meridian: "Tam Tiêu",    quad: "thu_duong", hop: "Thiên Tỉnh" },
+      "Thận":    { meridian: "Vị",          quad: "tuc_duong", hop: "Túc Tam Lý" },
+      "Can":     { meridian: "Bàng Quang",  quad: "tuc_duong", hop: "Ủy Trung" },
+      "Tỳ":      { meridian: "Đởm",         quad: "tuc_duong", hop: "Dương Lăng Tuyền" }
     };
 
     function getCoupledHopsForAmMode() {
@@ -8207,8 +8207,15 @@
     function isPointVisible(p) {
       if (state.mode === "all") return true;
       if (!BO_MAP[state.mode]) return false;
-      if (state.limbFilter === "duong" && p.type === "Hợp" && (p.quadrant === "thu_duong" || p.quadrant === "tuc_duong")) {
-        return false;
+      if (p.type === "Hợp" && (p.quadrant === "thu_duong" || p.quadrant === "tuc_duong")) {
+        if (state.limbFilter === "duong") return false;
+        return LUC_KHI_DATA.acupoints.some(tp =>
+          (tp.quadrant === "thu_am" || tp.quadrant === "tuc_am") &&
+          tp.type === "Tĩnh" &&
+          tp.boxedIn.includes(state.mode) &&
+          TINH_AM_TO_HOP_DUONG[tp.meridian] &&
+          TINH_AM_TO_HOP_DUONG[tp.meridian].hop === p.name
+        );
       }
       if (p.boxedIn.includes(state.mode)) return true;
       if (state.extraMode === "lac" && p.isLac) return true;
@@ -8263,7 +8270,7 @@
       const coupledList = amCoupledMap[qname] || [];
       const isCoupledDuongQuad = state.limbFilter === "am" && (qname === "thu_duong" || qname === "tuc_duong") && coupledList.length > 0;
       const coupledHopNames = coupledList.map(c => c.hop);
-      const selectedCoupled = state.limbFilter === "am" ? getCoupledHopForSelectedTinh() : null;
+      const selectedCoupled = state.limbFilter !== "duong" ? getCoupledHopForSelectedTinh() : null;
       const visiblePts = isCoupledDuongQuad
         ? allPts.filter(p => coupledHopNames.includes(p.name))
         : allPts.filter(isPointVisible);
@@ -8317,7 +8324,7 @@
       const colGroups = {};
       visiblePts.forEach(p => {
         const isBoxed = BO_MAP[state.mode] ? p.boxedIn.includes(state.mode) : false;
-        const tag = p.isLac ? (p.kkbm ? "Lạc*" : "Lạc") : p.isKhich ? "Khích" : (isBoxed || state.mode === "all" || isCoupledDuongQuad) ? p.type : "";
+        const tag = p.isLac ? (p.kkbm ? "Lạc*" : "Lạc") : p.isKhich ? "Khích" : (isBoxed || state.mode === "all" || isCoupledDuongQuad || p.type === "Hợp") ? p.type : "";
         const labelText = tag ? `${p.name} (${tag})` : p.name;
         const pillW = Math.max(54, labelText.length * 4.45 + 10);
         const pillH = 14.5;
