@@ -208,7 +208,7 @@
         <span id="activeBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm lg:text-base font-bold bg-amber-100 text-amber-900">
           Bộ Thổ
         </span>
-        <span id="activeSummary" class="text-sm lg:text-base text-slate-700 font-medium"></span>
+        <span id="activeSummary" class="text-sm text-slate-500 inline-flex items-center gap-1.5 flex-wrap"></span>
       </div></div>
   </header>
 
@@ -6516,36 +6516,17 @@
         "Hỏa": "#D52C15", "Kim": "#A49C0A", "Mộc": "#2E9E2E"
       };
 
-      const BO_NAME_TO_KEY = {
-        "Thổ": "tho", "Thử": "thu", "Thủy": "thuy",
-        "Hỏa": "hoa", "Kim": "kim", "Mộc": "moc"
-      };
-      const jumpToBoByName = (boName) => {
-        const key = BO_NAME_TO_KEY[boName];
-        if (!key) return;
-        state.mode = key;
-        state.selectedPoint = null;
-        const bar = document.getElementById("pointDetailBar");
-        if (bar) bar.classList.add("hidden");
-        renderAll();
-        const scrollArea = document.getElementById("mainScrollArea");
-        if (scrollArea) scrollArea.scrollTop = 0;
-      };
-
       const renderCellCard = (label, dataObj) => {
         const entries = CAN_CHI_60[dataObj.text] || [];
-        const singleBo = entries.length === 1 ? entries[0].bo : "";
         const badges = entries.map(e => {
           const c = BO_COLORS_TIME[e.bo] || "#334155";
           return `<div class="flex items-center gap-1.5 flex-wrap mt-1">
-            <button type="button" data-jump-bo="${e.bo}" title="Xem Bộ ${e.bo}" class="inline-block text-sm font-bold px-2.5 py-0.5 rounded-full text-white cursor-pointer hover:brightness-95 active:scale-95 transition" style="background:${c}">Bộ ${e.bo}</button>
+            <span class="inline-block text-sm font-bold px-2.5 py-0.5 rounded-full text-white" style="background:${c}">Bộ ${e.bo}</span>
             <span class="text-base font-semibold text-slate-800">${e.loai} · ${e.huyet}</span>
           </div>`;
         }).join("");
-        const cardAttr = singleBo ? `data-jump-bo="${singleBo}" title="Xem Bộ ${singleBo}"` : "";
-        const cardCls = singleBo ? "cursor-pointer hover:border-amber-400 hover:bg-amber-50/40 transition" : "";
         return `
-          <div ${cardAttr} class="rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 lg:px-3 lg:py-2.5 min-w-[148px] shrink-0 snap-start lg:min-w-0 ${cardCls}">
+          <div class="rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 lg:px-3 lg:py-2.5 min-w-[148px] shrink-0 snap-start lg:min-w-0">
             <div class="text-sm font-semibold text-slate-500">${label}</div>
             <div class="text-base font-bold text-slate-900 mt-0.5">${dataObj.text}</div>
             ${badges}
@@ -6554,11 +6535,11 @@
       };
 
       const thapNienCard = `
-        <div data-jump-bo="${nam.thapNien.bo}" title="Xem Bộ ${nam.thapNien.bo}" class="rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 lg:px-3 lg:py-2.5 min-w-[148px] shrink-0 snap-start lg:min-w-0 cursor-pointer hover:border-amber-400 hover:bg-amber-50/40 transition">
+        <div class="rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 lg:px-3 lg:py-2.5 min-w-[148px] shrink-0 snap-start lg:min-w-0">
           <div class="text-sm font-semibold text-slate-500">Thập Niên (10 năm)</div>
           <div class="text-base font-bold text-slate-900 mt-0.5">${nam.thapNien.name}</div>
           <div class="mt-1">
-            <button type="button" data-jump-bo="${nam.thapNien.bo}" title="Xem Bộ ${nam.thapNien.bo}" class="inline-block text-sm font-bold px-2.5 py-0.5 rounded-full text-white cursor-pointer hover:brightness-95 active:scale-95 transition" style="background:${nam.thapNien.color}">Bộ ${nam.thapNien.bo}</button>
+            <span class="inline-block text-sm font-bold px-2.5 py-0.5 rounded-full text-white" style="background:${nam.thapNien.color}">Bộ ${nam.thapNien.bo}</span>
           </div>
         </div>
       `;
@@ -6581,11 +6562,11 @@
       const gioInfo = GIO_TABLE[hourIdx] || GIO_TABLE[0];
       const gioColor = BO_COLORS_TIME[gioInfo.bo] || "#334155";
       const gioCard = `
-        <div data-jump-bo="${gioInfo.bo}" title="Xem Bộ ${gioInfo.bo}" class="rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 lg:px-3 lg:py-2.5 min-w-[148px] shrink-0 snap-start lg:min-w-0 cursor-pointer hover:border-amber-400 hover:bg-amber-50/40 transition">
+        <div class="rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 lg:px-3 lg:py-2.5 min-w-[148px] shrink-0 snap-start lg:min-w-0">
           <div class="text-sm font-semibold text-slate-500">Giờ (${gioInfo.range})</div>
           <div class="text-base font-bold text-slate-900 mt-0.5">${gioInfo.name}</div>
           <div class="mt-1">
-            <button type="button" data-jump-bo="${gioInfo.bo}" title="Xem Bộ ${gioInfo.bo}" class="inline-block text-sm font-bold px-2.5 py-0.5 rounded-full text-white cursor-pointer hover:brightness-95 active:scale-95 transition" style="background:${gioColor}">Bộ ${gioInfo.bo}</button>
+            <span class="inline-block text-sm font-bold px-2.5 py-0.5 rounded-full text-white" style="background:${gioColor}">Bộ ${gioInfo.bo}</span>
           </div>
         </div>
       `;
@@ -6596,13 +6577,48 @@
         renderCellCard("Tháng (Tiết khí)", thang) +
         renderCellCard("Ngày (Can Chi)", ngay) +
         gioCard;
-      const ccContainer = document.getElementById("canChiResult");
-      if (ccContainer && !ccContainer.dataset.jumpBound) {
-        ccContainer.dataset.jumpBound = "1";
-        ccContainer.addEventListener("click", (ev) => {
-          const target = ev.target.closest("[data-jump-bo]");
-          if (target) jumpToBoByName(target.dataset.jumpBo);
-        });
+
+      // Tóm gọn các bộ tại thời điểm đang chọn ngay cạnh tiêu đề "Xem bộ huyệt theo thời gian"
+      if (state.mode === "tuvi") {
+        const BO_NAME_TO_KEY = {
+          "Thổ": "tho", "Thử": "thu", "Thủy": "thuy",
+          "Hỏa": "hoa", "Kim": "kim", "Mộc": "moc"
+        };
+        const counts = {};
+        const addCount = (boName) => {
+          if (!boName) return;
+          counts[boName] = (counts[boName] || 0) + 1;
+        };
+        addCount(nam.thapNien.bo);
+        (CAN_CHI_60[nam.text] || []).forEach(e => addCount(e.bo));
+        (CAN_CHI_60[thang.text] || []).forEach(e => addCount(e.bo));
+        (CAN_CHI_60[ngay.text] || []).forEach(e => addCount(e.bo));
+        addCount(gioInfo.bo);
+
+        const entries = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+        const maxCnt = entries.length ? entries[0][1] : 0;
+        const summaryEl = document.getElementById("activeSummary");
+        if (summaryEl) {
+          summaryEl.innerHTML = entries.map(([boName, cnt]) => {
+            const c = BO_COLORS_TIME[boName] || "#334155";
+            const boKey = BO_NAME_TO_KEY[boName] || "";
+            const isTop = cnt === maxCnt && maxCnt >= 2;
+            const ringStyle = isTop ? `box-shadow:0 0 0 2px #fff, 0 0 0 3.5px ${c};` : "";
+            return `<button type="button" data-jump-bo="${boKey}" title="Chuyển nhanh tới Bộ ${boName}" ` +
+              `class="inline-flex items-center px-2.5 py-0.5 rounded-full text-sm font-bold text-white cursor-pointer transition hover:opacity-90 active:scale-95" ` +
+              `style="background:${c};${ringStyle}">Bộ ${boName} (${cnt})</button>`;
+          }).join("");
+          summaryEl.querySelectorAll("button[data-jump-bo]").forEach(btn => {
+            btn.addEventListener("click", () => {
+              const boKey = btn.getAttribute("data-jump-bo");
+              if (!boKey) return;
+              state.mode = boKey;
+              state.selectedPoint = null;
+              document.getElementById("pointDetailBar").classList.add("hidden");
+              renderAll();
+            });
+          });
+        }
       }
     }
 
